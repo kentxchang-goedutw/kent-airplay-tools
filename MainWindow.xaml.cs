@@ -39,7 +39,7 @@ namespace TouShangLaiAirPlay
         private readonly DispatcherTimer _recTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
         private static readonly string RecordingsDir = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-            "投上來AirPlay錄影");
+            "投上來錄影");
         private Color _drawColor = Color.FromRgb(255, 77, 109); // Strawberry Red default
         private double _drawThickness = 6.0;
         private int _maximizedSlot = -1; // valid when _layoutMode == LayoutMode.Single
@@ -76,13 +76,13 @@ namespace TouShangLaiAirPlay
             ApplyStretchFill();
 
             string defaultName = $"投上來-{Environment.MachineName}";
-            if (defaultName.Length > 24) defaultName = "投上來 AirPlay";
+            if (defaultName.Length > 24) defaultName = "投上來";
             ServerNameBox.Text = defaultName;
 
             try
             {
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(LogFilePath)!);
-                System.IO.File.WriteAllText(LogFilePath, $"=== 投上來 AirPlay 記錄 {DateTime.Now} ==={Environment.NewLine}");
+                System.IO.File.WriteAllText(LogFilePath, $"=== 投上來 記錄 {DateTime.Now} ==={Environment.NewLine}");
             }
             catch { }
 
@@ -113,8 +113,8 @@ namespace TouShangLaiAirPlay
                 ServiceDot.Fill = new SolidColorBrush(Color.FromRgb(239, 68, 68));
                 NetworkInfoText.Text = $"啟動失敗：{ex.Message}";
                 MessageBox.Show(
-                    $"無法啟動 AirPlay 接收服務（請確認連接埠 5000 / 7000 未被其他程式佔用）：\n\n{ex.Message}",
-                    "投上來 AirPlay",
+                    $"無法啟動無線投影接收服務（請確認連接埠 5000 / 7000 未被其他程式佔用）：\n\n{ex.Message}",
+                    "投上來",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -164,7 +164,7 @@ namespace TouShangLaiAirPlay
 
         private void Server_LogMessage(object? sender, string msg)
         {
-            Debug.WriteLine($"[AirPlay] {msg}");
+            Debug.WriteLine($"[投上來] {msg}");
             try
             {
                 lock (_logLock)
@@ -179,7 +179,7 @@ namespace TouShangLaiAirPlay
         private static readonly object _logLock = new();
         public static readonly string LogFilePath = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TouShangLaiAirPlay", "airplay.log");
+            "TouShangLai", "toushanglai.log");
 
         private void OpenLogBtn_Click(object sender, RoutedEventArgs e)
         {
@@ -385,7 +385,7 @@ namespace TouShangLaiAirPlay
             string newName = ServerNameBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(newName))
             {
-                MessageBox.Show("請輸入有效的接收名稱。", "投上來 AirPlay", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("請輸入有效的接收名稱。", "投上來", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             try
@@ -397,7 +397,7 @@ namespace TouShangLaiAirPlay
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"重新套用名稱失敗：{ex.Message}", "投上來 AirPlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"重新套用名稱失敗：{ex.Message}", "投上來", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -406,10 +406,10 @@ namespace TouShangLaiAirPlay
             try
             {
                 string exePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName ?? "";
-                string args = $"/c netsh advfirewall firewall delete rule name=\"TouShangLaiAirPlay\" >nul 2>&1 & " +
-                              $"netsh advfirewall firewall add rule name=\"TouShangLaiAirPlay\" dir=in action=allow program=\"{exePath}\" enable=yes profile=any & " +
-                              $"netsh advfirewall firewall add rule name=\"TouShangLaiAirPlay\" dir=in action=allow protocol=UDP localport=5353,7011,7201-7204,7211-7214 enable=yes profile=any & " +
-                              $"netsh advfirewall firewall add rule name=\"TouShangLaiAirPlay\" dir=in action=allow protocol=TCP localport=5000,7000,7101-7104 enable=yes profile=any";
+                string args = $"/c netsh advfirewall firewall delete rule name=\"TouShangLai\" >nul 2>&1 & " +
+                              $"netsh advfirewall firewall add rule name=\"TouShangLai\" dir=in action=allow program=\"{exePath}\" enable=yes profile=any & " +
+                              $"netsh advfirewall firewall add rule name=\"TouShangLai\" dir=in action=allow protocol=UDP localport=5353,7011,7201-7204,7211-7214 enable=yes profile=any & " +
+                              $"netsh advfirewall firewall add rule name=\"TouShangLai\" dir=in action=allow protocol=TCP localport=5000,7000,7101-7104 enable=yes profile=any";
 
                 var psi = new ProcessStartInfo("cmd.exe", args)
                 {
@@ -429,7 +429,7 @@ namespace TouShangLaiAirPlay
             {
                 MessageBox.Show(
                     $"未能自動套用防火牆規則（可能已取消管理員授權）：\n{ex.Message}",
-                    "投上來 AirPlay",
+                    "投上來",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -781,7 +781,7 @@ namespace TouShangLaiAirPlay
                 {
                     MessageBox.Show(
                         $"裝置 {_recSlotIndex + 1} 目前未顯示在畫面上，請先切換到該裝置或改選「全程式 / 框選區域」。",
-                        "投上來 AirPlay 錄影",
+                        "投上來 錄影",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
                     return;
@@ -807,7 +807,7 @@ namespace TouShangLaiAirPlay
             try
             {
                 System.IO.Directory.CreateDirectory(RecordingsDir);
-                string fileName = $"AirPlay錄影_{modeLabel}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4";
+                string fileName = $"投上來錄影_{modeLabel}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4";
                 string outputPath = System.IO.Path.Combine(RecordingsDir, fileName);
 
                 _recorder = new Mp4ScreenRecorder(outputPath, captureRect, recordAudio: _recIncludeAudio, fps: 25, log: msg => Server_LogMessage(this, msg));
@@ -830,7 +830,7 @@ namespace TouShangLaiAirPlay
                 _recorder = null;
                 RecToolbarPanel.Visibility = Visibility.Visible;
                 UpdateRecordingToolbarUi();
-                MessageBox.Show($"無法啟動錄影：{ex.Message}", "投上來 AirPlay 錄影", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"無法啟動錄影：{ex.Message}", "投上來 錄影", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
